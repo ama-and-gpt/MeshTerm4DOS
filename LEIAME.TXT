@@ -1,0 +1,146 @@
+MeshTerm4DOS V0.4.2-beta - Ama - MIT
+DOS 386+, 80x25, CP850. Executavel nativo. Idioma inicial EN. F9 e depois L para PT.
+
+0.4.2 - Recuperacao automatica apos sincronizar e ao mudar de conversa.
+Ultimas 64 linhas do arquivo local, incluindo privadas. Funciona
+mesmo com G OFF, que controla apenas novas gravacoes. Usar a mesma
+pasta DOS dos ficheiros .CH e .DM anteriores. F7 funciona apenas
+para mensagens recebidas na sessao actual. Nao ha som, regravacao
+ou contagem de novas mensagens ao ler o historico. F9 H continua
+a permitir consultar o arquivo separadamente.
+
+0.4.1 - F9 G guarda a opcao imediatamente e testa abertura do ficheiro
+quando o destino esta confirmado. LOG ON/OFF no topo. F9 mostra o
+total de linhas gravadas nesta sessao, somando todos os destinos.
+F9 H le desde o inicio para ficheiros pequenos. Erros de arquivo
+indicam a operacao. 
+
+NOVIDADES
+  F9 e depois L: alternar PT/EN. Alguns diagnosticos continuam em PT.
+  F9 e depois B: aviso sonoro DOS (BEL). Depende da emulacao.
+  F9 e depois G: activar/desactivar arquivo local (inicialmente OFF).
+  F9 e depois H: consultar ate 64 linhas recentes da conversa
+  seleccionada em disco, PgUp/PgDn e ESC para voltar.
+  Grava apenas mensagens novas enquanto G esta ON. Texto simples
+  CP850, incluindo privadas. Os ficheiros crescem sem rotacao.
+  F9 mostra o nome DOS 8.3, .CH para canal e .DM para privada.
+  Nome calculado a partir da identidade e destino (32 bits, colisao
+  possivel). Nao e proteccao de acesso. Pode ler com TYPE ou EDIT.
+  Desligar G nao apaga ficheiros antigos.
+  MESHTERM.CFG binario no directorio actual: COM, baud, cor, som,
+  idioma, arquivo e filtros. Grava ao sair normalmente, excepto DEMO.
+  Argumentos de linha de comando prevalecem e ficam guardados ao sair.
+  Para repor os valores iniciais, mudar o nome do CFG com o programa
+  fechado. Usar uma pasta propria com permissao de escrita.
+
+CANAIS - OPERACAO QUE ALTERA O RADIO
+  F1, seleccionar slot e C. O slot 0 (Public) esta protegido.
+  Preferir um slot vazio. Num slot ocupado, substitui nome e chave.
+  Guardar a configuracao anterior antes de substituir.
+  Nome: 1 a 31 bytes UTF-8. ENTER. Chave: 32 digitos hexadecimais
+  (16 bytes), fornecida pelo utilizador, nao nula. ENTER.
+  Confirmar S em PT ou Y em EN. ESC cancela antes da confirmacao.
+  Nao gera chaves nem deriva automaticamente chaves de hashtags.
+  Apos OK, rele o slot e compara o nome e os 16 bytes.
+  Em caso de erro ou timeout verificar com F5 antes de repetir.
+  O radio pode ter gravado mesmo sem confirmacao. Sem rollback.
+  A DEMO nao grava canais, preferencias ou historico.
+
+PRIMEIRO ENSAIO (DOSBOX / FreeDOS / MS-DOS)
+
+  MESHTERM DEMO
+
+Mantem a disposicao de teclas habitual. Para caracteres acentuados,
+usa a pagina de codigos 850 e uma fonte compativel. Testa a escrita
+e a apresentacao dos caracteres no modo DEMO antes de ligar ao radio.
+A aplicacao nao instala nem altera a pagina de codigos.
+Nao utilizar CP860 com este executavel.
+
+SAIR DA DEMO E LIGAR O RADIO
+
+  MESHTERM 1           (COM1, 115200 baud, valor predefinido)
+  MESHTERM 2           (COM2, 115200)
+  MESHTERM 1 19200     (COM1, 19200, so se o radio estiver a 19200)
+
+Mantem a configuracao serial que funcionou na alpha anterior.
+No DOSBox, COM1 virtual deve corresponder a porta USB serial
+do Heltec no Windows. Por exemplo serial1=directserial
+realport:COM8 apenas se essa for a porta fisica correcta.
+
+Baud suportado: 4800, 9600, 19200, 38400, 57600, 115200.
+O valor de ambos os extremos tem de coincidir.
+A ligacao futura MeshSter RS-232 pode usar 19200;
+o firmware Companion USB original continua a 115200.
+Este pacote nao altera firmware, GPIO, RF ou configuracao
+do Heltec. COM1 a COM4, 8N1 sem controlo de fluxo.
+UART 16550 com FIFO recomendado.
+
+TECLAS
+  F1: lista dos canais lidos do radio (setas / ENTER)
+  F2/F3: canal anterior/seguinte, ignora slots vazios
+  F4: contactos Companion e seleccao de conversa privada
+  F5: ligar/religar e actualizar listas e informacao
+  F6: ambar, verde, branco
+  F7: escolher mensagem e preparar resposta
+  F8: filtros locais da sessao
+  F9: ajuda; I informacao do radio; A actividade completa
+  F10 ou ESC: pergunta se queres sair (Nao por omissao)
+  ENTER: enviar o rascunho para o destino indicado
+  BACKSPACE: apagar ultimo caracter
+  Ctrl-U: limpar rascunho
+  Setas cima/baixo ou PgUp/PgDn: navegar no historico
+  Setas esquerda/direita: mudar canal
+
+O destino e mostrado na linha imediatamente acima do
+editor. Um rascunho nao vazio bloqueia a mudanca de
+destino e a reconexao: Ctrl-U limpa-o antes de mudar.
+As conversas sao apresentadas separadamente; o limite
+continua a ser 64 linhas partilhadas entre todos os destinos.
+O radio pode estar temporariamente ocupado a ler a fila:
+ENTER aguarda a conclusao da consulta. Nao ha reenvio
+automatico em caso de erro.
+
+CARACTERES
+  DOS: CP850
+  Rede MeshCore: UTF-8
+  Conversao nos dois sentidos: todos os 128 caracteres
+  estendidos CP850, incluindo letras acentuadas.
+  Unicode fora da CP850 (ex. emoji) aparece como '?'.
+  Caracteres de controlo recebidos sao sanitizados.
+  Limite conservador de 133 bytes UTF-8 por mensagem.
+  Se o nome do no for longo, o limite de canal diminui.
+  A barra do editor apresenta bytes UTF-8 usados / limite.
+
+CANAIS E PRIVADAS
+  Leitura do nome de todos os slots reportados pelo radio.
+  A resposta de canal contem a chave; a aplicacao nao a
+  guarda em ficheiro, nao a mostra nem modifica.
+  Se nao conseguir ler um nome, apresenta CH seguido
+  do numero e nao permite enviar para um slot incerto.
+  Contactos: ate 510 registos, com deteccao de prefixos
+  de chave ambiguos; so se envia a Companions confirmados.
+  Uma privada aceite nao equivale a uma privada entregue.
+  Um ACK com codigo correspondente confirma entrega;
+  apenas uma privada em espera de ACK de cada vez.
+  Apos o prazo indicado (limitado a 125 s), entrega
+  desconhecida. Nao reenviar automaticamente.
+
+FILTROS
+  F8 abre gestor de ate 8 regras locais.
+  B: emissor exacto. C: trecho literal do corpo.
+  Setas, espaco para activar/desactivar, D para apagar.
+  Ignora maiusculas/minusculas CP850, preserva acentos.
+  A primeira regra coincidente descarta a nova recepcao
+  e incrementa o contador. Nao afecta o firmware.
+  Regras guardadas no CFG ao sair normalmente.
+
+REQUISITOS E VALIDACAO
+  Memoria da imagem DOS: 88,69 KiB mais PSP e DOS.
+  Historico ao vivo: 64 linhas partilhadas. Recuperacao automatica do arquivo.
+  Testes Linux ASan e UBSan da logica e simulacao do protocolo.
+  Pendente ensaio desta versao em DOSBox e no Heltec real.
+  Disco lento pode interferir na recepcao UART. Desactivar G se ocorrer.
+  Compilar em Linux: sh BUILD.SH
+  gcc -O1 -no-pie -fsanitize=address,undefined -x c TEST.C -o test
+  ./test
+  https://github.com/meshcore-dev/MeshCore/blob/main/docs/companion_protocol.md

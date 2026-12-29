@@ -1,0 +1,10 @@
+build/
+*.EXE
+*.exe
+*.zip
+*.[Cc][Ff][Gg]
+*.[Cc][Hh]
+*.[Dd][Mm]
+*.o
+*.log
+__pycache__/
